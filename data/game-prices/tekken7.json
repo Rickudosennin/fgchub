@@ -10,11 +10,11 @@
   "currency": "BRL",
   "sourceUrl": "https://gg.deals/game/tekken-7/",
   "prices": {
-    "currentRetail": "22.42",
-    "currentKeyshops": "27.83",
+    "currentRetail": "162.50",
+    "currentKeyshops": "28.23",
     "historicalRetail": "15.99",
     "historicalKeyshops": "19.39",
-    "shopRetail": null
+    "shopRetail": "steam"
   },
-  "updatedAt": "2026-12-04T20:51:05.297Z"
+  "updatedAt": "2026-12-05T07:46:19.292Z"
 }
