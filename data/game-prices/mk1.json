@@ -10,11 +10,11 @@
   "currency": "BRL",
   "sourceUrl": "https://gg.deals/game/mortal-kombat-2023/",
   "prices": {
-    "currentRetail": "29.99",
-    "currentKeyshops": "39.13",
+    "currentRetail": "34.87",
+    "currentKeyshops": "37.67",
     "historicalRetail": "23.00",
     "historicalKeyshops": "33.90",
-    "shopRetail": "steam"
+    "shopRetail": null
   },
-  "updatedAt": "2026-12-07T08:12:10.086Z"
+  "updatedAt": "2026-12-08T02:00:08.924Z"
 }
