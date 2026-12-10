@@ -10,11 +10,11 @@
   "currency": "BRL",
   "sourceUrl": "https://gg.deals/game/guilty-gear-strive/",
   "prices": {
-    "currentRetail": "143.92",
-    "currentKeyshops": "75.99",
+    "currentRetail": "86.99",
+    "currentKeyshops": "75.58",
     "historicalRetail": "65.24",
     "historicalKeyshops": "49.91",
-    "shopRetail": null
+    "shopRetail": "steam"
   },
-  "updatedAt": "2026-12-09T11:23:06.992Z"
+  "updatedAt": "2026-12-10T22:44:58.647Z"
 }

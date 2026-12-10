@@ -10,11 +10,11 @@
   "currency": "BRL",
   "sourceUrl": "https://gg.deals/game/under-night-in-birth-ii-sysceles/",
   "prices": {
-    "currentRetail": "206.39",
-    "currentKeyshops": "29.53",
+    "currentRetail": "124.75",
+    "currentKeyshops": "29.42",
     "historicalRetail": "49.30",
     "historicalKeyshops": "25.32",
-    "shopRetail": null
+    "shopRetail": "steam"
   },
-  "updatedAt": "2026-12-09T11:23:06.992Z"
+  "updatedAt": "2026-12-10T22:44:58.647Z"
 }
