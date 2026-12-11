@@ -260,16 +260,19 @@ async function updateGame(game) {
     minEntrants: min,
     modes: Object.fromEntries((game.modos || ['online', 'offline', 'ambos']).map(m => [m, compute(events, m, min)]))
   };
-  // Movimento: pv = posição na versão anterior do ranking (0 = entrou agora).
-  // A base só troca quando alguma posição muda; senão mantém a anterior.
+  // Movimento: pv = posição anterior do player (0 = entrou agora).
+  // Por player: só troca o pv quando a posição DELE mudou (subiu/desceu);
+  // se a posição dele é a mesma, mantém a seta que já estava.
   for (const [m, cur] of Object.entries(out.modes)) {
     const op = old && old.modes && old.modes[m] && old.modes[m].players;
-    if (!op) continue;
-    const oldPos = new Map(op.map(x => [x.id, x.pos]));
-    const changed = cur.players.length !== op.length || cur.players.some(x => oldPos.get(x.id) !== x.pos);
-    const base = changed ? oldPos : new Map(op.filter(x => x.pv !== undefined).map(x => [x.id, x.pv]));
-    if (!base.size) continue;
-    for (const x of cur.players) x.pv = base.has(x.id) ? base.get(x.id) : 0;
+    if (!op || !op.length) continue;
+    const oldById = new Map(op.map(x => [x.id, x]));
+    for (const x of cur.players) {
+      const o = oldById.get(x.id);
+      if (!o) { x.pv = 0; continue; }                 // entrou agora
+      if (o.pos !== x.pos) { x.pv = o.pos; continue; } // mexeu: nova seta
+      if (o.pv !== undefined) x.pv = o.pv;             // parado: preserva a seta anterior
+    }
   }
   fs.writeFileSync(outFile, JSON.stringify(out));
   console.log(`[${game.slug}] OK: +${added} eventos novos, ${events.length} no ranking (${Object.keys(cache.events).length} no cache)`);
