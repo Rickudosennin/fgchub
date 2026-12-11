@@ -1,0 +1,20 @@
+{
+  "slug": "isvs",
+  "name": "Iron Saga VS",
+  "platform": "PC",
+  "steamAppId": 2463800,
+  "provider": "ggdeals",
+  "status": "ok",
+  "game": "Iron Saga VS",
+  "region": "br",
+  "currency": "BRL",
+  "sourceUrl": "https://gg.deals/game/iron-saga-vs/",
+  "prices": {
+    "currentRetail": "88.99",
+    "currentKeyshops": null,
+    "historicalRetail": "71.19",
+    "historicalKeyshops": "127.91",
+    "shopRetail": "steam"
+  },
+  "updatedAt": "2026-12-11T20:35:48.591Z"
+}

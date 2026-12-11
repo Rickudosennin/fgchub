@@ -1,7 +1,7 @@
 {
   "provider": "ggdeals",
   "region": "br",
-  "updatedAt": "2026-12-11T15:06:59.620Z",
+  "updatedAt": "2026-12-11T20:35:50.410Z",
   "games": [
     {
       "slug": "2xko",
@@ -67,6 +67,12 @@
       "slug": "inj2",
       "name": "Injustice 2",
       "steamAppId": 627270,
+      "status": "enabled"
+    },
+    {
+      "slug": "isvs",
+      "name": "Iron Saga VS",
+      "steamAppId": 2463800,
       "status": "enabled"
     },
     {
