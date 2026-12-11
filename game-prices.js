@@ -13,6 +13,7 @@
     "GGST": { name: "Guilty Gear: Strive", slug: "ggst" },
     "IVS": { name: "Invincible Vs.", slug: "ivs", status: "mapping_pending" },
     "INJ2": { name: "Injustice 2", slug: "inj2" },
+    "ISVS": { name: "Iron Saga VS", slug: "isvs" },
     "Marvel Tokon: Fighting Souls": { name: "Marvel Tokon: Fighting Souls", slug: "marvel-tokon-fighting-souls", status: "mapping_pending" },
     "MVC2": { name: "Marvel vs. Capcom 2", slug: "mvc2", status: "mapping_pending" },
     "MBTL": { name: "Melty Blood: Type Lumina", slug: "mbtl" },

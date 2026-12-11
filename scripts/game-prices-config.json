@@ -79,6 +79,13 @@
       "enabled": true
     },
     {
+      "value": "ISVS",
+      "name": "Iron Saga VS",
+      "slug": "isvs",
+      "steamAppId": 2463800,
+      "enabled": true
+    },
+    {
       "value": "Marvel Tokon: Fighting Souls",
       "name": "Marvel Tokon: Fighting Souls",
       "slug": "marvel-tokon-fighting-souls",
