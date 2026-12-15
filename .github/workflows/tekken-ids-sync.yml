@@ -1,0 +1,49 @@
+# Varre os eventos de Tekken 8 e salva o Tekken ID das inscrições em data/tekken-ids.json
+# (Start.gg player.id -> Tekken ID). O site lê esse arquivo antes de consultar o Start.gg.
+# Requer o secret STARTGG_TOKEN (o mesmo do workflow "Atualizar rankings") e Workflow permissions = Read and write.
+name: Tekken ID sync
+
+on:
+  schedule:
+    - cron: '30 9 * * *'   # 1x/dia (06:30 em Brasília)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Reescanear todos os eventos (ignora os já varridos)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tekken-ids-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Varrer inscrições de Tekken 8
+        env:
+          STARTGG_TOKEN: ${{ secrets.STARTGG_TOKEN }}
+          FORCE: ${{ github.event.inputs.force || 'false' }}
+        run: node scripts/tekken-ids-sync.mjs
+      - name: Commit se mudou
+        if: always()
+        run: |
+          git config user.name "tekken-ids-sync[bot]"
+          git config user.email "tekken-ids-sync@users.noreply.github.com"
+          git add data/tekken-ids.json
+          if git diff --cached --quiet; then
+            echo "Sem mudanças"
+          else
+            git commit -m "chore(tekken): atualizar Tekken IDs das inscrições"
+            git pull --rebase
+            git push
+          fi

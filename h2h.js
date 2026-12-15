@@ -312,6 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         close('p1'); close('p2');
+        document.dispatchEvent(new CustomEvent('fgc:h2h-reset')); // limpa a caixa EWGF (ewgf-h2h.js)
         resultadoDiv.innerHTML = '<div class="loading-attendees"><div class="spinner"></div><p style="margin-top:15px;">Identificando players...</p></div>';
         const resolve = async (side, raw) => {
             if (selected[side]) return selected[side];
@@ -327,6 +328,8 @@ document.addEventListener('DOMContentLoaded', () => {
             resultadoDiv.innerHTML = '<div class="text-red-500 text-sm text-center py-8">Os dois players resolveram pro mesmo ID. Confira os dados digitados.</div>';
             return;
         }
+        // Caixa EWGF (ewgf-h2h.js) roda em paralelo e não interfere no fluxo do Start.gg
+        document.dispatchEvent(new CustomEvent('fgc:h2h-players', { detail: { id1, id2, tag1: r1.gamerTag || '', tag2: r2.gamerTag || '' } }));
         resultadoDiv.innerHTML = '<div class="loading-attendees"><div class="spinner"></div><p style="margin-top:15px;">Revisando o histórico dos players...</p></div>';
         try {
             const result = await buscarTodosOsSets(id1,id2,(page,count) => {

@@ -62,7 +62,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
     <script src="script.js?v=character-history-scan-20261003-2-rk1"></script>
-    <script src="players.js?v=ewgf-rank-20261013-1"></script>
+    <script src="players.js?v=tekkenid-arquivo-20261214-2"></script>
     <script src="country-codes.js"></script>
     <script src="ewgf-config.js?v=20261013-2"></script>
     <script src="ewgf-rank.js?v=20261013-3"></script>
@@ -1745,6 +1745,7 @@
                         console.warn('Não foi possível carregar o Tekken ID da EWGF:', ewgfReadError);
                         ewgfTekkenIdProfile = '';
                     }
+                    if (ewgfTekkenIdProfile && !jogosPlayer.includes('tekken8')) jogosPlayer.push('tekken8');
                     estadoVarreduraPersonagens = carregarEstadoVarreduraLocal();
                     let sharedHistory = null;
                     try {

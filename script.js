@@ -200,10 +200,13 @@ async function _carregarPaginaAttendees() {
     }
 
     try {
-        const query = `query Attendees($slug:String!,$page:Int!,$perPage:Int!){tournament(slug:$slug){participants(query:{page:$page,perPage:$perPage}){pageInfo{total}nodes{id,gamerTag,prefix,player{id},user{location{country}}}}}}`;
+        const query = `query Attendees($slug:String!,$page:Int!,$perPage:Int!){tournament(slug:$slug){participants(query:{page:$page,perPage:$perPage}){pageInfo{total}nodes{id,gamerTag,prefix,player{id},connectedAccounts,user{location{country}}}}}}`;
         const json = await callStartGG(query, { slug, page, perPage });
         const pData = json.data?.tournament?.participants || {};
         const participants = pData.nodes || [];
+        if (typeof _importarTekkenIdsInscritos === 'function') {
+            await _importarTekkenIdsInscritos(participants).catch(e => console.warn('Importação Tekken ID:', e));
+        }
         const total = pData.pageInfo?.total ?? 0;
         _attendeesState.totalCount = total;
         countEl.textContent = `(${total} inscrito${total !== 1 ? 's' : ''})`;

@@ -486,7 +486,7 @@ async function _salvarEwgfTekkenId(playerId, tekkenId) {
         const playerKey = playerId == null ? '' : String(playerId).trim();
         const value = String(tekkenId ?? '').trim();
         if (!playerKey || (value && !/^[A-Za-z0-9]{1,20}$/.test(value))) return false;
-        await _playersCollection.doc(playerKey).set({ ewgfTekkenId: value }, { merge: true });
+        await _playersCollection.doc(playerKey).set({ ewgfTekkenId: value, ...(value ? { gamesPlayed: firebase.firestore.FieldValue.arrayUnion('tekken8') } : {}) }, { merge: true });
         return true;
     } catch (e) {
         console.error('Erro ao salvar ID EWGF do player:', e);
@@ -494,18 +494,91 @@ async function _salvarEwgfTekkenId(playerId, tekkenId) {
     }
 }
 
-async function _lerEwgfTekkenId(playerId) {
-    try {
-        const playerKey = playerId == null ? '' : String(playerId).trim();
-        if (!playerKey) return '';
-        const doc = await _playersCollection.doc(playerKey).get();
-        if (!doc.exists) return '';
-        const value = doc.data().ewgfTekkenId;
-        return typeof value === 'string' ? value.trim() : '';
-    } catch (e) {
-        console.error('Erro ao ler ID EWGF do player:', e);
-        return '';
+const _ewgfAutoPending = new Map();
+async function _buscarTekkenIdStartGG(playerKey) {
+    const query = `query($id:ID!,$page:Int!){player(id:$id){sets(page:$page,perPage:25){pageInfo{totalPages} nodes{slots{entrant{participants{player{id} connectedAccounts}}}}}}}`;
+    for(let page=1;page<=4;page++){
+        const result=await callStartGG(query,{id:playerKey,page});
+        if(result.errors?.length) return '';
+        const sets=result.data?.player?.sets;
+        for(const set of sets?.nodes || []){
+            for(const slot of set.slots || []){
+                for(const p of slot.entrant?.participants || []){
+                    if(String(p.player?.id)!==playerKey) continue;
+                    let accounts=p.connectedAccounts;
+                    if(typeof accounts==='string'){try{accounts=JSON.parse(accounts)}catch{continue}}
+                    const entry=accounts?.tekken;
+                    const raw=typeof entry==='string'?entry:entry?.value ?? entry?.tekkenId ?? entry?.externalId ?? entry?.id ?? entry?.username;
+                    const id=String(raw ?? '').trim().replace(/[-\s]/g,'');
+                    if(/^[A-Za-z0-9]{1,20}$/.test(id)) return id;
+                }
+            }
+        }
+        if(page >= (sets?.pageInfo?.totalPages || 0)) break;
     }
+    return '';
+}
+// Grava Tekken ID + jogo tekken8 só no que falta (zero escrita se o perfil já está completo).
+// Usa apenas campos já usados pelo site (ewgfTekkenId e gamesPlayed), como o cadastro manual.
+// Retorna { id, wrote, ok }: id = ID válido do perfil (o que já existia tem prioridade), ok = false se a gravação falhou.
+const _tekkenIdVerificados = new Set();
+let _tekkenIdsArquivoPromise = null;
+async function _tekkenIdDoArquivo(playerKey) {
+    try {
+        if (!_tekkenIdsArquivoPromise) {
+            _tekkenIdsArquivoPromise = fetch('data/tekken-ids.json').then(r => r.ok ? r.json() : null).catch(() => null);
+        }
+        const data = await _tekkenIdsArquivoPromise;
+        const id = String(data?.ids?.[playerKey] ?? '').trim();
+        return /^[A-Za-z0-9]{1,20}$/.test(id) ? id : '';
+    } catch (_) { return ''; }
+}
+async function _gravarTekkenIdAuto(playerKey, id) {
+    const ref = _playersCollection.doc(playerKey);
+    let result = { id: '', wrote: false, ok: true };
+    try {
+        await _db.runTransaction(async tx => {
+            const data = (await tx.get(ref)).data() || {};
+            const current = String(data.ewgfTekkenId || '').trim();
+            const hasGame = Array.isArray(data.gamesPlayed) && data.gamesPlayed.includes('tekken8');
+            const finalId = current || id;
+            const payload = {};
+            if (!current) payload.ewgfTekkenId = id;
+            if (!hasGame) payload.gamesPlayed = firebase.firestore.FieldValue.arrayUnion('tekken8');
+            result = { id: finalId, wrote: Object.keys(payload).length > 0, ok: true };
+            if (result.wrote) tx.set(ref, payload, { merge: true });
+        });
+    } catch (e) {
+        console.warn('Tekken ID automático: não foi possível gravar no perfil', playerKey, e);
+        result = { id, wrote: false, ok: false };
+    }
+    return result;
+}
+
+async function _lerEwgfTekkenId(playerId) {
+    const playerKey=String(playerId ?? '').trim();
+    if(!playerKey) return '';
+    if(_ewgfAutoPending.has(playerKey)) return _ewgfAutoPending.get(playerKey);
+    const task=(async()=>{
+        try{
+            const doc=await _playersCollection.doc(playerKey).get();
+            const data=doc.data() || {};
+            const saved=String(data.ewgfTekkenId || '').trim();
+            if(saved) {
+                if (!Array.isArray(data.gamesPlayed) || !data.gamesPlayed.includes('tekken8')) {
+                    await _gravarTekkenIdAuto(playerKey, saved);
+                }
+                return saved;
+            }
+            // 1º o arquivo do Git (data/tekken-ids.json, varredura agendada); só depois o Start.gg ao vivo
+            const id=(await _tekkenIdDoArquivo(playerKey)) || (await _buscarTekkenIdStartGG(playerKey));
+            if(!id) return '';
+            // Mesmo que a gravação falhe, o ID achado é devolvido para o perfil/H2H usarem agora.
+            return (await _gravarTekkenIdAuto(playerKey, id)).id || id;
+        }catch(e){console.error('Erro ao consultar Tekken ID:',e);return ''}
+    })();
+    _ewgfAutoPending.set(playerKey,task);
+    try{return await task}finally{_ewgfAutoPending.delete(playerKey)}
 }
 
 // ==================== HISTÓRICO COMPLETO DE PERSONAGENS (Start.gg) ====================
@@ -812,4 +885,29 @@ function filtrarPlayers(lista, termo) {
     if (!t) return [];
     const filtrados = lista.filter(p => p.gamerTag.toLowerCase().includes(t));
     return filtrados.slice(0, 15);
+}
+
+async function _importarTekkenIdsInscritos(participants) {
+    const stats = {received:participants.length,valid:0,written:0,unchanged:0,failed:0};
+    for (const p of participants) {
+        const key = String(p.player?.id ?? '').trim();
+        if (!key) continue;
+        let accounts = p.connectedAccounts;
+        if (typeof accounts === 'string') { try { accounts = JSON.parse(accounts); } catch (_) { continue; } }
+        const entry = accounts?.tekken;
+        const raw = typeof entry === 'string' ? entry : entry?.value ?? entry?.tekkenId ?? entry?.externalId ?? entry?.id ?? entry?.username;
+        const id = String(raw ?? '').trim().replace(/[-\s]/g, '');
+        if (!/^[A-Za-z0-9]{1,20}$/.test(id)) continue;
+        stats.valid++;
+        let done = _tekkenIdVerificados.has(key);
+        try { done = done || sessionStorage.getItem('fgchub:tekkenid:ok:' + key) === '1'; } catch (_) { /* sem sessionStorage */ }
+        if (done) { stats.unchanged++; continue; }
+        const r = await _gravarTekkenIdAuto(key, id);
+        if (!r.ok) { stats.failed++; continue; }
+        _tekkenIdVerificados.add(key);
+        try { sessionStorage.setItem('fgchub:tekkenid:ok:' + key, '1'); } catch (_) { /* ignora */ }
+        r.wrote ? stats.written++ : stats.unchanged++;
+    }
+    console.info('Tekken ID importação:', stats);
+    return stats;
 }
