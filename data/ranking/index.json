@@ -6,7 +6,10 @@
       "gameId": 49783,
       "nomes": null,
       "rotulo": "Ranking Tekken 8 Brasil",
-      "estrelas": false
+      "estrelas": false,
+      "years": [
+        2026
+      ]
     },
     {
       "slug": "t8-fn",
@@ -16,7 +19,10 @@
         "fight night"
       ],
       "rotulo": "Ranking · Fight Night",
-      "estrelas": true
+      "estrelas": true,
+      "years": [
+        2026
+      ]
     }
   ]
 }

@@ -239,30 +239,13 @@ function compute(events, mode, min) {
   return { events: evCount, players };
 }
 
-async function updateGame(game) {
-  const cacheFile = path.join(OUT_DIR, `cache-${game.slug}.json`);
-  const cache = readJson(cacheFile, { events: {} });
-  const added = await collect(game, cache);
-  fs.writeFileSync(cacheFile, JSON.stringify(cache));
+// Ano do evento no horário de Brasília (UTC-3)
+const yearOf = ts => new Date(ts * 1000 - 3 * 3600 * 1000).getUTCFullYear();
 
-  const min = game.minEntrants ?? 8;
-  // Regra de nome vale também para eventos que já estavam no cache (de execuções sem o filtro)
-  const nomesLc = (game.nomes || []).map(n => n.toLowerCase());
-  const events = Object.values(cache.events).filter(e =>
-    !nomesLc.length || nomesLc.some(n => (e.tName || '').toLowerCase().includes(n)));
-  const outFile = path.join(OUT_DIR, `${game.slug}.json`);
-  const old = readJson(outFile, null);
-  const out = {
-    slug: game.slug,
-    name: game.name,
-    updatedAt: new Date().toISOString(),
-    from: game.from,
-    minEntrants: min,
-    modes: Object.fromEntries((game.modos || ['online', 'offline', 'ambos']).map(m => [m, compute(events, m, min)]))
-  };
-  // Movimento: pv = posição anterior do player (0 = entrou agora).
-  // Por player: só troca o pv quando a posição DELE mudou (subiu/desceu);
-  // se a posição dele é a mesma, mantém a seta que já estava.
+// Movimento: pv = posição anterior do player (0 = entrou agora).
+// Por player: só troca o pv quando a posição DELE mudou (subiu/desceu);
+// se a posição dele é a mesma, mantém a seta que já estava.
+function applyMovement(out, old) {
   for (const [m, cur] of Object.entries(out.modes)) {
     const op = old && old.modes && old.modes[m] && old.modes[m].players;
     if (!op || !op.length) continue;
@@ -274,15 +257,64 @@ async function updateGame(game) {
       if (o.pv !== undefined) x.pv = o.pv;             // parado: preserva a seta anterior
     }
   }
-  fs.writeFileSync(outFile, JSON.stringify(out));
-  console.log(`[${game.slug}] OK: +${added} eventos novos, ${events.length} no ranking (${Object.keys(cache.events).length} no cache)`);
+}
+
+// Gera um ranking por ano (<slug>-<ano>.json). <slug>.json = ano atual (compatível com player.html e script.js).
+function writeOutputs(game, cache) {
+  const min = game.minEntrants ?? 8;
+  // Regra de nome vale também para eventos que já estavam no cache (de execuções sem o filtro)
+  const nomesLc = (game.nomes || []).map(n => n.toLowerCase());
+  const events = Object.values(cache.events).filter(e =>
+    !nomesLc.length || nomesLc.some(n => (e.tName || '').toLowerCase().includes(n)));
+  const fromYear = Number(String(game.from).slice(0, 4));
+  const curYear = yearOf(Math.floor(Date.now() / 1000));
+  const years = new Set([curYear]);
+  for (const e of events) if (e.startAt) { const y = yearOf(e.startAt); if (y >= fromYear && y <= curYear) years.add(y); }
+
+  const legacyFile = path.join(OUT_DIR, `${game.slug}.json`);
+  const legacy = readJson(legacyFile, null);
+  let curOut = null;
+  for (const y of [...years].sort()) {
+    const evY = events.filter(e => e.startAt && yearOf(e.startAt) === y);
+    const yFile = path.join(OUT_DIR, `${game.slug}-${y}.json`);
+    // 1ª execução com anos: usa o arquivo antigo (sem ano) como base do movimento
+    const old = readJson(yFile, null) || (legacy && String(legacy.from || '').startsWith(String(y)) ? legacy : null);
+    const out = {
+      slug: game.slug,
+      name: game.name,
+      year: y,
+      updatedAt: new Date().toISOString(),
+      from: y === fromYear ? game.from : `${y}-01-01`,
+      minEntrants: min,
+      modes: Object.fromEntries((game.modos || ['online', 'offline', 'ambos']).map(m => [m, compute(evY, m, min)]))
+    };
+    applyMovement(out, old);
+    fs.writeFileSync(yFile, JSON.stringify(out));
+    if (y === curYear) curOut = out;
+  }
+  fs.writeFileSync(legacyFile, JSON.stringify(curOut));
+  return events.length;
+}
+
+async function updateGame(game) {
+  const cacheFile = path.join(OUT_DIR, `cache-${game.slug}.json`);
+  const cache = readJson(cacheFile, { events: {} });
+  const added = await collect(game, cache);
+  fs.writeFileSync(cacheFile, JSON.stringify(cache));
+  const n = writeOutputs(game, cache);
+  console.log(`[${game.slug}] OK: +${added} eventos novos, ${n} no ranking (${Object.keys(cache.events).length} no cache)`);
 }
 
 function writeIndex() {
+  const files = fs.readdirSync(OUT_DIR);
   const games = CONFIG.games
     .filter(g => g.enabled)
     .filter(g => fs.existsSync(path.join(OUT_DIR, `${g.slug}.json`)))
-    .map(g => ({ slug: g.slug, name: g.name, gameId: g.gameId, nomes: g.nomes || null, rotulo: g.rotulo || null, estrelas: !!g.estrelas }));
+    .map(g => {
+      const re = new RegExp('^' + g.slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-(\\d{4})\\.json$');
+      const years = files.map(f => (f.match(re) || [])[1]).filter(Boolean).map(Number).sort();
+      return { slug: g.slug, name: g.name, gameId: g.gameId, nomes: g.nomes || null, rotulo: g.rotulo || null, estrelas: !!g.estrelas, years };
+    });
   fs.writeFileSync(path.join(OUT_DIR, 'index.json'), JSON.stringify({ games }, null, 2));
 }
 
@@ -300,4 +332,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { points, compute, collect };
+module.exports = { points, compute, collect, writeOutputs, writeIndex };

@@ -67,6 +67,9 @@
         .tabs button::after { content: ''; position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); box-sizing: border-box; }
         .tabs button[aria-selected="true"] { background: var(--panel-2); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
         .tabs button[aria-selected="true"]::after { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.7 2.7L13 6.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
+        .anos { margin-bottom: 16px; }
+        .seg.anos button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+        html[data-theme="evo"] .seg.anos button[aria-pressed="true"] { color: #070914; }
         .tabs-hint { margin: 8px 0 0; font-size: 12.5px; color: var(--mute); }
         @media (max-width: 420px) { .tabs { gap: 8px; } .tabs button { padding: 11px 34px 10px 11px; } .tabs button .t-title { font-size: 14.5px; } .tabs button .t-sub { font-size: 12px; } }
 
@@ -167,6 +170,8 @@
             <div class="stat"><dt>Atualizado</dt><dd id="s-upd">–</dd></div>
         </dl>
 
+        <p class="tabs-label" id="anos-label" hidden>Temporada</p>
+        <div class="seg anos" id="anos" role="group" aria-label="Temporada" hidden></div>
         <p class="tabs-label" id="jogos-label" hidden>Escolha o ranking</p>
         <div class="tabs" id="jogos" role="tablist" aria-label="Escolha o ranking"></div>
         <p class="tabs-hint" id="jogos-hint" hidden>Toque para trocar de ranking</p>
@@ -245,7 +250,7 @@ document.addEventListener('keydown', function (e) {
     var norm = function (s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
     var qs = new URLSearchParams(location.search);
 
-    var games = [], slug = null, filtro = '';
+    var games = [], slug = null, filtro = '', year = null, years = [];
     var mode = ['online', 'offline', 'ambos'].indexOf(qs.get('modo')) >= 0 ? qs.get('modo') : 'online';
     var cache = {};
 
@@ -260,6 +265,7 @@ document.addEventListener('keydown', function (e) {
         var u = new URL(location.href);
         u.searchParams.set('jogo', slug);
         u.searchParams.set('modo', mode);
+        if (year) u.searchParams.set('ano', year);
         history.replaceState(null, '', u);
     }
 
@@ -300,12 +306,31 @@ document.addEventListener('keydown', function (e) {
 
     function load() {
         setUrl();
-        var p = cache[slug] ? Promise.resolve(cache[slug]) : getJson(slug + '.json').then(function (d) { return (cache[slug] = d); });
-        p.then(render).catch(function () { $('stats').hidden = true; showMsg('Ranking ainda não disponível para este jogo.'); });
+        var k = key();
+        var file = year ? slug + '-' + year + '.json' : slug + '.json';
+        var p = cache[k] ? Promise.resolve(cache[k]) : getJson(file).then(function (d) { return (cache[k] = d); });
+        p.then(render).catch(function () { $('stats').hidden = true; showMsg(year ? 'Sem ranking de ' + year + ' para este jogo.' : 'Ranking ainda não disponível para este jogo.'); });
+    }
+
+    function key() { return slug + (year ? '-' + year : ''); }
+
+    function renderYears() {
+        var box = $('anos');
+        box.innerHTML = '';
+        box.hidden = years.length < 2;
+        $('anos-label').hidden = box.hidden;
+        years.forEach(function (y) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('aria-pressed', y === year ? 'true' : 'false');
+            b.textContent = y;
+            b.onclick = function () { year = y; renderYears(); load(); };
+            box.appendChild(b);
+        });
     }
 
     function render() {
-        var d = cache[slug];
+        var d = cache[key()];
         var disp = Object.keys(d.modes);
         if (disp.indexOf(mode) < 0) { mode = disp[0]; setUrl(); }
         document.querySelectorAll('#modos button').forEach(function (b) { b.hidden = disp.indexOf(b.dataset.m) < 0; });
@@ -330,7 +355,7 @@ document.addEventListener('keydown', function (e) {
 
         var body = $('corpo');
         body.innerHTML = '';
-        if (!list.length) { showMsg(f ? 'Nenhum player encontrado.' : 'Sem dados para este formato.'); return; }
+        if (!list.length) { showMsg(f ? 'Nenhum player encontrado.' : (m.events === 0 && year ? 'Ainda sem eventos em ' + year + '.' : 'Sem dados para este formato.')); return; }
         $('msg').hidden = true;
         $('tabela').hidden = false;
 
@@ -371,14 +396,21 @@ document.addEventListener('keydown', function (e) {
         mode = b.dataset.m;
         renderModes();
         setUrl();
-        if (cache[slug]) render();
+        if (cache[key()]) render();
     });
-    $('busca').addEventListener('input', function (e) { filtro = e.target.value; if (cache[slug]) render(); });
+    $('busca').addEventListener('input', function (e) { filtro = e.target.value; if (cache[key()]) render(); });
 
     renderModes();
     getJson('index.json').then(function (j) { games = j.games || []; }).catch(function () { games = []; }).then(function () {
         if (!games.length) { $('subtitulo').textContent = ''; showMsg('Nenhum ranking disponível ainda.'); return; }
         slug = games.some(function (g) { return g.slug === qs.get('jogo'); }) ? qs.get('jogo') : games[0].slug;
+        var set = {};
+        games.forEach(function (g) { (g.years || []).forEach(function (y) { set[y] = 1; }); });
+        years = Object.keys(set).map(Number).sort();
+        var qa = Number(qs.get('ano'));
+        var atual = new Date().getFullYear();
+        year = years.length ? (years.indexOf(qa) >= 0 ? qa : (years.indexOf(atual) >= 0 ? atual : years[years.length - 1])) : null;
+        renderYears();
         renderTabs();
         load();
     });
