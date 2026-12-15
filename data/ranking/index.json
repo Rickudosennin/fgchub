@@ -1,6 +1,14 @@
 {
   "games": [
     {
+      "slug": "t8",
+      "name": "Tekken 8 Brasil",
+      "gameId": 49783,
+      "nomes": null,
+      "rotulo": "Ranking Tekken 8 Brasil",
+      "estrelas": false
+    },
+    {
       "slug": "t8-fn",
       "name": "Tekken 8 · Fight Night",
       "gameId": 49783,
@@ -9,14 +17,6 @@
       ],
       "rotulo": "Ranking · Fight Night",
       "estrelas": true
-    },
-    {
-      "slug": "t8",
-      "name": "Tekken 8",
-      "gameId": 49783,
-      "nomes": null,
-      "rotulo": "Ranking Tekken 8 Brasil",
-      "estrelas": false
     }
   ]
 }

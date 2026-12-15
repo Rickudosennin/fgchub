@@ -57,11 +57,18 @@
         .stat dd small { font: 500 13px var(--body); color: var(--mute); margin-left: 6px; letter-spacing: 0; }
 
         /* controles */
-        .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-        .tabs::-webkit-scrollbar { display: none; }
-        .tabs button { appearance: none; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 0 11px; color: var(--mute); font: 600 15px var(--display); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
-        .tabs button:hover { color: var(--text); }
-        .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+        .tabs-label { margin: 0 0 8px; font: 600 11.5px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+        .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .tabs button { appearance: none; position: relative; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 13px 40px 12px 14px; color: var(--text); cursor: pointer; min-width: 0; transition: border-color .15s, background .15s; }
+        .tabs button .t-title { display: block; font: 600 16px/1.15 var(--display); letter-spacing: .05em; text-transform: uppercase; }
+        .tabs button .t-sub { display: block; margin-top: 4px; font: 400 12.5px var(--body); color: var(--mute); }
+        .tabs button:hover { border-color: var(--mute); }
+        .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .tabs button::after { content: ''; position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); box-sizing: border-box; }
+        .tabs button[aria-selected="true"] { background: var(--panel-2); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+        .tabs button[aria-selected="true"]::after { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.7 2.7L13 6.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
+        .tabs-hint { margin: 8px 0 0; font-size: 12.5px; color: var(--mute); }
+        @media (max-width: 420px) { .tabs { gap: 8px; } .tabs button { padding: 11px 34px 10px 11px; } .tabs button .t-title { font-size: 14.5px; } .tabs button .t-sub { font-size: 12px; } }
 
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 0; }
         .seg { display: inline-flex; border: 1px solid var(--line); }
@@ -160,7 +167,9 @@
             <div class="stat"><dt>Atualizado</dt><dd id="s-upd">–</dd></div>
         </dl>
 
-        <div class="tabs" id="jogos" role="tablist" aria-label="Jogo"></div>
+        <p class="tabs-label" id="jogos-label" hidden>Escolha o ranking</p>
+        <div class="tabs" id="jogos" role="tablist" aria-label="Escolha o ranking"></div>
+        <p class="tabs-hint" id="jogos-hint" hidden>Toque para trocar de ranking</p>
 
         <div class="toolbar">
             <div class="seg" id="modos" role="group" aria-label="Formato" hidden>
@@ -258,12 +267,20 @@ document.addEventListener('keydown', function (e) {
         var box = $('jogos');
         box.innerHTML = '';
         box.hidden = games.length < 2;
+        $('jogos-label').hidden = box.hidden;
+        $('jogos-hint').hidden = box.hidden;
+        var info = {
+            't8': ['Tekken 8 Brasil', 'Ranking geral do país'],
+            't8-fn': ['Fight Night', 'Só a série Fight Night']
+        };
         games.forEach(function (g) {
             var b = document.createElement('button');
             b.type = 'button';
             b.setAttribute('role', 'tab');
             b.setAttribute('aria-selected', g.slug === slug ? 'true' : 'false');
-            b.textContent = g.name;
+            var t = info[g.slug] || [g.name, ''];
+            var s1 = document.createElement('span'); s1.className = 't-title'; s1.textContent = t[0]; b.appendChild(s1);
+            if (t[1]) { var s2 = document.createElement('span'); s2.className = 't-sub'; s2.textContent = t[1]; b.appendChild(s2); }
             b.onclick = function () { slug = g.slug; renderTabs(); load(); };
             box.appendChild(b);
         });
