@@ -12,7 +12,7 @@
   }
 
   var qs = new URLSearchParams(location.search).get('natal');
-  var efeitos = TODOS.filter(function (e) { return e !== 'papai'; }); // padrão: trenó (o Papai a pé é opcional)
+  var efeitos = TODOS.filter(function (e) { return e !== 'papai' && e !== 'treno'; }); // padrão: sem Papai a pé e sem trenó
   if (Array.isArray(window.FGC_NATAL)) efeitos = window.FGC_NATAL.slice(); // configuração da página
   var forcar = false;
   if (qs === '0') return;
