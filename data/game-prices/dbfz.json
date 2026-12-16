@@ -10,11 +10,11 @@
   "currency": "BRL",
   "sourceUrl": "https://gg.deals/game/dragon-ball-fighterz/",
   "prices": {
-    "currentRetail": "37.20",
-    "currentKeyshops": "36.07",
+    "currentRetail": "33.99",
+    "currentKeyshops": "42.50",
     "historicalRetail": "18.99",
     "historicalKeyshops": "22.20",
-    "shopRetail": "steam"
+    "shopRetail": null
   },
-  "updatedAt": "2026-12-16T08:34:48.475Z"
+  "updatedAt": "2026-12-16T21:04:23.884Z"
 }
