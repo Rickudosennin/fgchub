@@ -114,8 +114,16 @@ async function carregarRankingsProprios() {
         })).filter(g => g.gameId);
     } catch (e) { /* sem ranking próprio: segue só com as ligas */ }
 }
+// Ranking próprio é só do Brasil (mesma regra do scripts/update-ranking.js): online ou offline,
+// torneio de outro país (ex.: Peru) não recebe o botão.
+const BR_TZ_RK = /^America\/(Sao_Paulo|Bahia|Fortaleza|Manaus|Recife|Belem|Cuiaba|Campo_Grande|Maceio|Araguaina|Porto_Velho|Boa_Vista|Rio_Branco|Noronha|Santarem|Eirunepe)$/;
+function torneioEhBR(t) {
+    if (t.countryCode) return t.countryCode === 'BR';
+    if (t.timezone) return BR_TZ_RK.test(t.timezone);
+    return (t.owner?.location?.country || '') === 'Brazil';
+}
 function rankingsProprioDoTorneio(t, gameObj) {
-    if (!gameObj) return [];
+    if (!gameObj || !torneioEhBR(t)) return [];
     const nome = (t.name || '').toLowerCase();
     return rankingsProprios
         .filter(r => r.gameId === gameObj.videogameId && (!r.nomes || r.nomes.some(n => nome.includes(n))))
@@ -638,7 +646,7 @@ async function pesquisar() {
     
     // O CAMPONODE AGORA PUXA venueAddress, city, lat e lng
     const camposNode = `
-          id,name,url,startAt,endAt,registrationClosesAt,isRegistrationOpen,addrState,city,venueAddress,lat,lng,numAttendees,
+          id,name,url,startAt,endAt,registrationClosesAt,isRegistrationOpen,addrState,city,venueAddress,lat,lng,numAttendees,countryCode,timezone,
           images{url,type},streams{streamName,streamSource},
           streamQueue{
             stream{streamName},
