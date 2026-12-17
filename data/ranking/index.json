@@ -8,20 +8,22 @@
       "rotulo": "Ranking Tekken 8 Brasil",
       "estrelas": false,
       "years": [
-        2026
+        2026,
+        2027
       ]
     },
     {
       "slug": "t8-fn",
-      "name": "Tekken 8 · Fight Night",
+      "name": "Tekken 8 \u00b7 Fight Night",
       "gameId": 49783,
       "nomes": [
         "fight night"
       ],
-      "rotulo": "Ranking · Fight Night",
+      "rotulo": "Ranking \u00b7 Fight Night",
       "estrelas": true,
       "years": [
-        2026
+        2026,
+        2027
       ]
     }
   ]

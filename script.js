@@ -125,9 +125,19 @@ function torneioEhBR(t) {
 function rankingsProprioDoTorneio(t, gameObj) {
     if (!gameObj || !torneioEhBR(t)) return [];
     const nome = (t.name || '').toLowerCase();
+    // Ano do torneio (horário de Brasília). Fora do ano atual, usa o ranking daquele ano (ex.: 2027).
+    const anoDe = ts => new Date(ts * 1000 - 3 * 3600 * 1000).getUTCFullYear();
+    const anoAtual = anoDe(Math.floor(Date.now() / 1000));
+    const anoT = t.startAt ? anoDe(t.startAt) : anoAtual;
+    const sufixo = anoT !== anoAtual;
     return rankingsProprios
         .filter(r => r.gameId === gameObj.videogameId && (!r.nomes || r.nomes.some(n => nome.includes(n))))
-        .map(r => ({ label: r.label, slug: 'own:' + r.slug, rankingUrl: 'ranking.html?jogo=' + r.slug, own: true }));
+        .map(r => ({
+            label: r.label + (sufixo ? ' ' + anoT : ''),
+            slug: 'own:' + r.slug + (sufixo ? '-' + anoT : ''),
+            rankingUrl: 'ranking.html?jogo=' + r.slug + (sufixo ? '&ano=' + anoT : ''),
+            own: true
+        }));
 }
 async function abrirRankingProprio(slugComPrefixo, label, rankingUrl) {
     const key = slugComPrefixo.slice(4);
@@ -159,7 +169,12 @@ async function abrirRankingProprio(slugComPrefixo, label, rankingUrl) {
             content.querySelectorAll('.rk-modos button').forEach(b => b.onclick = () => { modo = b.dataset.m; desenhar(); });
         };
         desenhar();
-    } catch (e) { content.innerHTML = `<div style="text-align:center;padding:40px;color:#ef4444;">Erro ao carregar ranking.</div>`; }
+    } catch (e) {
+        const mAno = key.match(/-(\d{4})$/);
+        content.innerHTML = (mAno && /HTTP 404/.test(e.message))
+            ? `<div style="text-align:center;padding:40px;color:#aaa;">Ainda sem eventos em ${mAno[1]}.</div>`
+            : `<div style="text-align:center;padding:40px;color:#ef4444;">Erro ao carregar ranking.</div>`;
+    }
 }
 
 // ==================== RANKING SIDEBAR ====================
