@@ -10,11 +10,11 @@
   "currency": "BRL",
   "sourceUrl": "https://gg.deals/game/ultimate-marvel-vs-capcom-3/",
   "prices": {
-    "currentRetail": "32.10",
-    "currentKeyshops": "34.71",
+    "currentRetail": "28.89",
+    "currentKeyshops": "34.97",
     "historicalRetail": "12.90",
     "historicalKeyshops": "22.98",
-    "shopRetail": "steam"
+    "shopRetail": null
   },
-  "updatedAt": "2026-12-18T05:23:54.709Z"
+  "updatedAt": "2026-12-18T12:46:10.636Z"
 }
