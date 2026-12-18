@@ -743,8 +743,20 @@ async function pesquisar() {
             const futuras = datas.filter(d => d >= agora);
             return futuras.length > 0 ? Math.min(...futuras) : Math.min(...datas);
         };
+        // Oculta torneios cujo evento exibido está FINALIZADO (COMPLETED), exceto se algum evento ainda está em andamento/iniciando
+        const _emAndamento = ev => ev.state === 'ACTIVE' || ev.state === 'READY' || ev.state === 'CALLED';
+        const _eventoFinalizado = t => {
+            const evs = t.events || [];
+            if (!evs.length) return false;
+            if (evs.some(_emAndamento)) return false;
+            const dataProx = proximaDataEvento(t);
+            const exibido = evs.reduce((a, b) => Math.abs((a.startAt||t.startAt) - dataProx) <= Math.abs((b.startAt||t.startAt) - dataProx) ? a : b);
+            return exibido.state === 'COMPLETED';
+        };
+        nodes = nodes.filter(t => !_eventoFinalizado(t));
+
         nodes.sort((a, b) => proximaDataEvento(a) - proximaDataEvento(b));
-        
+
         status.classList.add("hidden"); atualizarPainelDisponibilidade(nodes);
         
         nodes.forEach((t, i) => {
