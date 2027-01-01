@@ -661,7 +661,7 @@
                 setTimeout(carregarDesempenho, 0);
                 return `
                         <div id="desemp_box" class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-4 w-full min-w-0 overflow-hidden">
-                            <h3 id="desemp_titulo" class="text-xs font-bold text-slate-400 uppercase tracking-wider border-l-2 border-red-500 pl-2">Desempenho</h3>
+                            <h3 id="desemp_titulo" class="text-xs font-bold text-slate-400 uppercase tracking-wider border-l-2 border-red-500 pl-2">Desempenho Start.gg</h3>
                             <p id="desemp_msg" class="text-slate-500 text-sm">Carregando eventos...</p>
                             <div id="desemp_body"></div>
                         </div>`;
@@ -731,10 +731,10 @@
                 const titulo = document.getElementById('desemp_titulo');
                 if (!body || !DESEMP_ESTADO.dados) return;
                 const jogos = jogosComDesempenho();
-                if (titulo) titulo.textContent = jogos.length > 1 ? 'Desempenho' : 'Desempenho · ' + GAMES_PLAYED_MAP[DESEMP_ESTADO.jogo].label;
+                if (titulo) titulo.textContent = jogos.length > 1 ? 'Desempenho Start.gg' : 'Desempenho Start.gg · ' + GAMES_PLAYED_MAP[DESEMP_ESTADO.jogo].label;
                 const agora = Date.now() / 1000;
-                const lim = DESEMP_ESTADO.periodo === '90' ? agora - 90 * 86400 : DESEMP_ESTADO.periodo === '2026' ? Date.UTC(2026, 0, 1) / 1000 : 0;
-                const fim = DESEMP_ESTADO.periodo === '2026' ? Date.UTC(2027, 0, 1) / 1000 : Infinity;
+                const lim = DESEMP_ESTADO.periodo === '90' ? agora - 90 * 86400 : /^\d{4}$/.test(DESEMP_ESTADO.periodo) ? Date.UTC(+DESEMP_ESTADO.periodo, 0, 1) / 1000 : 0;
+                const fim = /^\d{4}$/.test(DESEMP_ESTADO.periodo) ? Date.UTC(+DESEMP_ESTADO.periodo + 1, 0, 1) / 1000 : Infinity;
                 const lista = eventosDoJogoAtivo().filter(e => (DESEMP_ESTADO.modo === 'all' || (DESEMP_ESTADO.modo === 'on') === e.on) && e.d >= lim && e.d < fim);
                 if (msg) msg.hidden = true;
                 const off = lista.filter(e => !e.on).length, on = lista.length - off;
@@ -749,7 +749,7 @@
                 body.innerHTML = `
                     ${abas}
                     <div class="flex flex-wrap gap-2 mb-3">${pill('modo', 'all', 'Todos')}${pill('modo', 'off', 'Offline')}${pill('modo', 'on', 'Online')}</div>
-                    <div class="flex flex-wrap gap-2 mb-4">${pill('periodo', '90', 'Últimos 90 dias')}${pill('periodo', '2026', '2026')}${pill('periodo', 'all', 'Todo período')}</div>
+                    <div class="flex flex-wrap gap-2 mb-4">${pill('periodo', '90', 'Últimos 90 dias')}${pill('periodo', '2027', '2027')}${pill('periodo', '2026', '2026')}${pill('periodo', 'all', 'Todo período')}</div>
                     ${lista.length ? `
                     <div class="grid grid-cols-2 gap-3 mb-4">
                         ${card('Eventos', lista.length, off + ' offline · ' + on + ' online')}
