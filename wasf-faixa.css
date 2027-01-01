@@ -1,0 +1,16 @@
+/* Faixa WASF League (index e ranking). Cores seguem o tema ativo. */
+.wasf-faixa { display:flex; align-items:center; gap:14px; margin:0 0 24px; padding:12px 16px; text-decoration:none;
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.14); border-radius:6px; color:#f4f4f5; transition:border-color .15s, background-color .15s; }
+.wasf-faixa:hover { border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.07); }
+.wasf-faixa img { width:48px; height:48px; flex:none; object-fit:contain; }
+.wasf-faixa .wf-txt { flex:1; min-width:0; text-align:left; }
+.wasf-faixa small { display:block; font-size:10px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; opacity:.6; }
+.wasf-faixa b { display:block; font:600 20px/1.2 'Oswald','Roboto Condensed',sans-serif; letter-spacing:.03em; }
+.wasf-faixa span.wf-sub { display:block; font-size:13px; opacity:.7; }
+.wasf-faixa .wf-btn { flex:none; padding:8px 14px; border-radius:4px; font-size:13px; font-weight:600; background:#dc2626; color:#fff; white-space:nowrap; }
+html[data-theme="evo"] .wasf-faixa { background:#10152b; border-color:rgba(111,132,255,.72); }
+html[data-theme="evo"] .wasf-faixa:hover { border-color:#9fe870; }
+html[data-theme="evo"] .wasf-faixa .wf-btn { background:linear-gradient(105deg,#3035c8,#4b55ff); }
+html[data-theme="broadcast"] .wasf-faixa { background:#181b20; border-color:#3d4450; border-radius:4px; }
+html[data-theme="cromo"] .wasf-faixa .wf-btn { background:#d4d4d8; color:#0a0a0a; }
+@media (max-width:420px) { .wasf-faixa { gap:10px; padding:10px 12px; } .wasf-faixa img { width:40px; height:40px; } .wasf-faixa b { font-size:17px; } .wasf-faixa .wf-btn { padding:7px 10px; } }

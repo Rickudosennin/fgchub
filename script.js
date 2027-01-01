@@ -539,7 +539,38 @@ async function checkAPIStatus() { const dot = document.getElementById('api_statu
 setInterval(checkAPIStatus, 45000); checkAPIStatus();
 function toggleChangelog() { document.getElementById('changelog_modal').classList.toggle('hidden'); }
 function carregarJogos() { document.getElementById("campo_jogo").innerHTML = games.filter(g => !g.hidden).map(g => `<option value="${g.value}">${g.label}</option>`).join(''); }
-function atualizarPainelDisponibilidade(nodes) { const painel = document.getElementById("painel_disponibilidade"), grid = document.getElementById("grid_dias"); painel.classList.remove("hidden"); grid.innerHTML = ""; const datasOcupadas = nodes.flatMap(t => { const datas = (t.events && t.events.length > 0) ? t.events.map(ev => ev.startAt || t.startAt) : [t.startAt]; return datas.map(ts => { const d = new Date(ts*1000); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }); }); for (let i=0;i<14;i++){ const dia=new Date();dia.setDate(dia.getDate()+i);const isoDia=`${dia.getFullYear()}-${String(dia.getMonth()+1).padStart(2,'0')}-${String(dia.getDate()).padStart(2,'0')}`;const isOcupado=datasOcupadas.includes(isoDia);grid.innerHTML+=`<div class="day-slot ${isOcupado?'day-busy':'day-available'} p-3 rounded-lg text-center border"><span class="text-[9px] uppercase font-bold opacity-70">${dia.toLocaleDateString('pt-BR',{weekday:'short'})}</span><span class="text-xs font-black block">${dia.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><span class="text-[10px] font-bold mt-1 uppercase"><i class="fa-solid ${isOcupado?'fa-calendar-xmark':'fa-calendar-plus'}"></i> ${isOcupado?'Ocupado':'Livre'}</span></div>`; } }
+// Rodadas da WASF League 2027 (quintas, temporada regular; 25/03 é pausa da Evo). Fonte: Wasfleague/js/league-engine.js
+const DATAS_WASF = ['01-07','01-14','01-21','01-28','02-04','02-11','02-18','02-25','03-04','03-11','03-18','04-01','04-08','04-15','04-22','04-29','05-06','05-13'].map(d => '2027-' + d);
+// Card da próxima rodada da WASF League (não vem do Start.gg). Só Tekken 8 online.
+function inserirCardWASF(gameObj, typeVal, container) {
+    if (!gameObj || gameObj.value !== 'TEKKEN8' || typeVal !== 'online') return;
+    const agora = Date.now();
+    const i = DATAS_WASF.findIndex(d => new Date(d + 'T23:59:59-03:00').getTime() >= agora);
+    if (i < 0) return;
+    const data = new Date(DATAS_WASF[i] + 'T12:00:00-03:00'), ts = data.getTime() / 1000;
+    const dia = data.getDate();
+    const parte = o => data.toLocaleDateString('pt-BR', o).replace('.', '').toUpperCase();
+    const quando = `${parte({ month: 'short' })} · ${parte({ weekday: 'short' })}`;
+    const titulo = `WASF League 2027 · Rodada ${i + 1}`;
+    const img = 'imagens/banners/wasf-league.jpg', site = 'https://wasfleague.com.br/';
+    const card = document.createElement('div');
+    card.dataset.ts = ts;
+    if (window.FGCBroadcast && FGCBroadcast.ativo()) {
+        card.className = 'bc-row';
+        card.innerHTML = `<div class="bc-date"><b>${dia}</b><span>${quando}</span></div>
+            <div class="bc-thumb"><img src="${img}" alt="WASF League"><span class="bc-tag">ONLINE</span></div>
+            <div class="bc-info"><div class="bc-badges"><span class="bc-liga">WASF League</span></div><h3>${titulo}</h3><div class="bc-meta">Tekken 8<s>/</s>Liga por equipes</div></div>
+            <div class="bc-act"><a class="bc-primary" href="${site}" target="_blank" rel="noopener">Página da liga</a></div>`;
+    } else {
+        card.className = 'glass-card rounded-xl flex flex-col justify-between overflow-hidden';
+        card.innerHTML = `<div style="height:130px;overflow:hidden;background:#111;"><img src="${img}" alt="WASF League" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="p-4"><p class="text-xs text-slate-400 font-bold uppercase">${dia} ${quando}</p><h3 class="text-lg font-black text-white mt-1">${titulo}</h3><p class="text-sm text-slate-400">Tekken 8 · Liga por equipes</p>
+            <a href="${site}" target="_blank" rel="noopener" class="block text-center btn-primary text-white font-bold py-2 rounded-lg mt-3">Página da liga</a></div>`;
+    }
+    const depois = [...container.children].find(c => Number(c.dataset.ts) > ts);
+    container.insertBefore(card, depois || null);
+}
+function atualizarPainelDisponibilidade(nodes) { const painel = document.getElementById("painel_disponibilidade"), grid = document.getElementById("grid_dias"); painel.classList.remove("hidden"); grid.innerHTML = ""; const datasOcupadas = nodes.flatMap(t => { const datas = (t.events && t.events.length > 0) ? t.events.map(ev => ev.startAt || t.startAt) : [t.startAt]; return datas.map(ts => { const d = new Date(ts*1000); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }); }); for (let i=0;i<14;i++){ const dia=new Date();dia.setDate(dia.getDate()+i);const isoDia=`${dia.getFullYear()}-${String(dia.getMonth()+1).padStart(2,'0')}-${String(dia.getDate()).padStart(2,'0')}`;const isWasf=document.getElementById('campo_jogo').value==='TEKKEN8'&&DATAS_WASF.includes(isoDia);const isOcupado=isWasf||datasOcupadas.includes(isoDia);grid.innerHTML+=`<div class="day-slot ${isOcupado?'day-busy':'day-available'} p-3 rounded-lg text-center border"><span class="text-[9px] uppercase font-bold opacity-70">${dia.toLocaleDateString('pt-BR',{weekday:'short'})}</span><span class="text-xs font-black block">${dia.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span><span class="text-[10px] font-bold mt-1 uppercase"><i class="fa-solid ${isOcupado?'fa-calendar-xmark':'fa-calendar-plus'}"></i> ${isWasf?'WASF':isOcupado?'Ocupado':'Livre'}</span></div>`; } }
 function iniciarTimer(id, registrationClosesAt, checkInData, eventStartAt, eventState) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -817,6 +848,7 @@ async function pesquisar() {
                 card.innerHTML = FGCBroadcast.linha({ t, typeVal, dataEventoProximo, timerId, dEnc, inscritos, toName, banner, isLiveNow, bracketBadgeHTML, ligasInfo, paramsMapa, calendarLink: gerarLinkGoogleCalendar(t) });
                 card.style.animationDelay = `${Math.min(i * 0.05, 0.5)}s`;
             }
+            card.dataset.ts = dataEventoProximo;
             container.appendChild(card);
             adicionarBotaoAssistir(t, card);
             if (!usaLinhaBc) aplicarTiltCard(card);
@@ -826,6 +858,7 @@ async function pesquisar() {
             const eventState = eventoAtual?.state || null;
             if (regCloseEfetivo || (checkInData && checkInData.checkInEnabled)) { iniciarTimer(timerId, regCloseEfetivo, checkInData, eventoAtual?.startAt || t.startAt, eventState); }
         });
+        inserirCardWASF(gameObj, typeVal, container);
         if (window.FGCBroadcast) FGCBroadcast.titulo(nodes.length);
 
     } catch (e) { status.classList.add("hidden"); }

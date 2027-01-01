@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="theme-evo.css?v=5">
     <link rel="stylesheet" href="theme-broadcast.css?v=1">
     <link rel="stylesheet" href="bc-botoes.css?v=1">
+    <link rel="stylesheet" href="wasf-faixa.css?v=1">
     <script src="theme.js"></script>
     <script src="evo-intro.js"></script>
     <script src="theme-evo.js" defer></script>
@@ -403,6 +404,11 @@
             </div>
             <div id="game_prices_content" aria-live="polite"><p class="game-prices-message">Selecione um jogo para consultar preços no servidor.</p></div>
         </section>
+        <a class="wasf-faixa" href="https://wasfleague.com.br/" target="_blank" rel="noopener">
+            <img src="imagens/logos/logowasf.svg" alt="" width="48" height="48">
+            <span class="wf-txt"><b>WASF League 2027</b><span class="wf-sub">Liga de Tekken 8 por equipes</span></span>
+            <span class="wf-btn">Ver liga</span>
+        </a>
         <div id="painel_disponibilidade" class="hidden glass-card p-6 rounded-xl mb-10 border-slate-800 bg-black/40"><h2 class="text-sm font-bold text-white uppercase tracking-widest mb-4 flex items-center gap-2"><i class="fa-solid fa-calendar-days text-green-500" aria-hidden="true"></i> Sugestão de Datas (Próximos 14 dias)</h2><div id="grid_dias" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3"></div></div>
         <div id="status" class="hidden text-center py-10" role="status" aria-live="polite"><div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-red-600" aria-hidden="true"></div><p class="mt-2 text-red-500 font-bold uppercase text-sm">Sincronizando cronogramas...</p></div>
         <div id="resultados" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10" role="region" aria-label="Resultados da busca de torneios" aria-live="polite"></div>
@@ -439,7 +445,7 @@
     <script src="players.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
     <script src="broadcast-card.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=wasf-card-2"></script>
     <script src="game-prices.js?v=4"></script>
     <script src="ranking-picker.js"></script>
 
