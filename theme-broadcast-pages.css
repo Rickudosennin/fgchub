@@ -1,0 +1,114 @@
+/* FGC HUB - Broadcast com o layout do tema Evo (caixas, nomes, letras), nas cores do Broadcast.
+   Derivado de theme-evo-pages.css; só vale com html[data-theme="broadcast"]. */
+html[data-theme="broadcast"] { --evo-bg: #101215; --evo-panel: #181b20; --evo-panel-2: #1f2329; --evo-input: #14161a; --evo-line: #2a2f37; --evo-line-hi: #3d4450; --evo-text: #e8eaed; --evo-mute: #9aa3ad; --evo-accent: #dc2626; --evo-accent-hi: #f3a0a0; --evo-accent-dk: #b91c1c; --evo-green: #ef4444; --evo-green-dark: #19351b; --evo-glow: rgba(220, 38, 38, .35); --evo-btn: linear-gradient(105deg, #b91c1c 0%, #dc2626 58%, #dc2626 100%); --evo-btn-hover: linear-gradient(105deg, #dc2626 0%, #dc2626 100%); --evo-display: 'Oswald', 'Roboto Condensed', sans-serif; --evo-body: 'Barlow', system-ui, sans-serif; --h2h-font: var(--evo-display); --bg: var(--evo-bg); --card: var(--evo-panel); --txt: var(--evo-text); --mut: var(--evo-mute); --red: var(--evo-green); --blue: var(--evo-green); }
+html[data-theme="broadcast"],
+html[data-theme="broadcast"] body { background-color: var(--evo-bg); }
+html[data-theme="broadcast"] body { color: var(--evo-text); font-family: var(--evo-body); font-size: 16px; background-attachment: fixed; }
+html[data-theme="broadcast"] .bg-slate-950 { background-color: var(--evo-bg); }
+html[data-theme="broadcast"] .bg-slate-900 { background-color: var(--evo-panel); }
+html[data-theme="broadcast"] .border-slate-700,
+html[data-theme="broadcast"] .border-slate-800 { border-color: var(--evo-line); }
+html[data-theme="broadcast"] h1,
+html[data-theme="broadcast"] h2,
+html[data-theme="broadcast"] h3 { font-family: var(--evo-display); letter-spacing: .03em; }
+html[data-theme="broadcast"] h1 { text-shadow: 0 0 24px var(--evo-glow); }
+html[data-theme="broadcast"] h1 .text-red-600 { color: var(--evo-green); -webkit-text-fill-color: var(--evo-green); }
+html[data-theme="broadcast"] .h2h-title { font-family: var(--evo-display); text-shadow: 0 0 24px var(--evo-glow); }
+html[data-theme="broadcast"] .fgc-theme-toggle { --tt-accent: var(--evo-green); --tt-line: var(--evo-line-hi); color: var(--evo-mute); border-radius: 4px; }
+html[data-theme="broadcast"] .fgc-theme-toggle button { border-radius: 4px; }
+html[data-theme="broadcast"] .fgc-theme-toggle button:hover { color: #fff; }
+html[data-theme="broadcast"] .fgc-theme-toggle button[aria-pressed="true"] { background: rgba(220,38,38, .16); color: #fff; }
+html[data-theme="broadcast"] .fgc-theme-fixed { background: rgba(16,18,21, .92); }
+html[data-theme="broadcast"] .hover\:text-red-500:hover,
+html[data-theme="broadcast"] .hover\:text-red-400:hover { color: var(--evo-green); }
+html[data-theme="broadcast"] i.text-red-500,
+html[data-theme="broadcast"] label.text-red-500 { color: var(--evo-green); }
+html[data-theme="broadcast"] .border-red-500,
+html[data-theme="broadcast"] .border-red-600,
+html[data-theme="broadcast"] .hover\:border-red-500:hover,
+html[data-theme="broadcast"] .focus\:border-red-500:focus,
+html[data-theme="broadcast"] .focus\:border-red-600:focus { border-color: var(--evo-green); }
+html[data-theme="broadcast"] .bg-red-500 { background: linear-gradient(90deg, #b91c1c, #dc2626 60%, var(--evo-green)); }
+html[data-theme="broadcast"] .bg-red-900 { background: var(--evo-panel-2); border: 1px solid var(--evo-line-hi); color: var(--evo-text); }
+html[data-theme="broadcast"] .text-red-100 { color: var(--evo-text); }
+html[data-theme="broadcast"] input[type="text"],
+html[data-theme="broadcast"] input[type="url"],
+html[data-theme="broadcast"] input[type="search"],
+html[data-theme="broadcast"] select,
+html[data-theme="broadcast"] textarea { background-color: var(--evo-input); border-color: var(--evo-line-hi); color: var(--evo-text); border-radius: 4px; }
+html[data-theme="broadcast"] select { background-color: var(--evo-panel-2) !important; border-color: var(--evo-line-hi) !important; }
+html[data-theme="broadcast"] input:focus,
+html[data-theme="broadcast"] select:focus,
+html[data-theme="broadcast"] textarea:focus { border-color: var(--evo-green) !important; outline: none; }
+html[data-theme="broadcast"] input::placeholder { color: var(--evo-mute); opacity: .7; }
+html[data-theme="broadcast"] .bg-transparent { background-color: transparent; }
+html[data-theme="broadcast"] .glass-card { background: linear-gradient(160deg, rgba(220,38,38,.10) 0%, rgba(220,38,38,.02) 100%), var(--evo-panel); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--evo-line-hi); border-radius: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, .24); }
+html[data-theme="broadcast"] .btn-primary,
+html[data-theme="broadcast"] .bg-red-600,
+html[data-theme="broadcast"] .bg-red-700 { background: var(--evo-btn); border: 1px solid var(--evo-line-hi); border-radius: 4px; animation: none; box-shadow: none; }
+html[data-theme="broadcast"] .btn-primary:hover,
+html[data-theme="broadcast"] .hover\:bg-red-600:hover,
+html[data-theme="broadcast"] .hover\:bg-red-700:hover { background: var(--evo-btn-hover); border-color: var(--evo-green); box-shadow: 0 0 18px var(--evo-glow); opacity: 1; }
+html[data-theme="broadcast"] .btn-primary { font-family: var(--evo-display); letter-spacing: .08em; }
+html[data-theme="broadcast"] a:focus-visible,
+html[data-theme="broadcast"] button:focus-visible,
+html[data-theme="broadcast"] [tabindex]:focus-visible { outline: 2px solid var(--evo-accent-hi); outline-offset: 2px; }
+html[data-theme="broadcast"] .loading-attendees .spinner { border-top-color: var(--evo-green); }
+html[data-theme="broadcast"] .animate-spin { border-color: var(--evo-accent-hi); }
+html[data-theme="broadcast"] .player-profile { background: linear-gradient(160deg, rgba(220,38,38,.10), transparent), var(--evo-panel); border: 1px solid var(--evo-line-hi); border-radius: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, .28); }
+html[data-theme="broadcast"] .profile-banner { background-image: linear-gradient(135deg, #2a1214, #7f1d1d); border-bottom: 2px solid var(--evo-accent); }
+html[data-theme="broadcast"] .profile-banner-overlay { background: linear-gradient(180deg, rgba(220,38,38,.28) 0%, rgba(16,18,21,.9) 100%); }
+html[data-theme="broadcast"] .profile-avatar { border-color: var(--evo-green); box-shadow: 0 0 22px rgba(220,38,38, .28); border-radius: 6px; }
+html[data-theme="broadcast"] .profile-header { border-bottom-color: var(--evo-line); }
+html[data-theme="broadcast"] .profile-gamertag { font-family: var(--evo-display); background: linear-gradient(135deg, #ffffff 30%, var(--evo-accent-hi)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+html[data-theme="broadcast"] .record-badge { border-color: var(--evo-line); color: var(--evo-mute); }
+html[data-theme="broadcast"] .stat-card { background: linear-gradient(160deg, rgba(220,38,38,.10), transparent), var(--evo-panel); border-color: var(--evo-line); border-radius: 6px; }
+html[data-theme="broadcast"] .stat-card .label { color: var(--evo-mute); }
+html[data-theme="broadcast"] .recent-form h3,
+html[data-theme="broadcast"] .highlights h3 { border-left-color: var(--evo-green); color: var(--evo-mute); }
+html[data-theme="broadcast"] .form-icon,
+html[data-theme="broadcast"] .form-dot.dot-other { border-color: var(--evo-line); }
+html[data-theme="broadcast"] .profile-tabs { border-top-color: var(--evo-line); }
+html[data-theme="broadcast"] .tab-header { border-bottom-color: var(--evo-line); }
+html[data-theme="broadcast"] .tab-btn { font-family: var(--evo-display); letter-spacing: .08em; color: var(--evo-mute); }
+html[data-theme="broadcast"] .tab-btn:hover { color: #fff; }
+html[data-theme="broadcast"] .tab-btn.active { color: #fff; border-bottom-color: var(--evo-green); }
+html[data-theme="broadcast"] .highlight-item,
+html[data-theme="broadcast"] .event-row { border-bottom-color: var(--evo-line); }
+html[data-theme="broadcast"] .event-record,
+html[data-theme="broadcast"] .event-date,
+html[data-theme="broadcast"] .highlight-item .date { color: var(--evo-mute); }
+html[data-theme="broadcast"] .h2h-summary-vs { text-shadow: 0 0 10px var(--evo-glow); }
+html[data-theme="broadcast"] .h2h-set-row { border: 1px solid var(--evo-line); border-left: 4px solid var(--evo-accent); border-radius: 4px; background: var(--evo-panel); }
+html[data-theme="broadcast"] .h2h-set-row:nth-child(even) { border-left-color: var(--evo-accent-dk); }
+html[data-theme="broadcast"] aside { background-color: #14161a; border-right: 1px solid var(--evo-line-hi); }
+html[data-theme="broadcast"] aside h1 { font-style: italic; text-transform: uppercase; letter-spacing: .04em; color: #fff; }
+html[data-theme="broadcast"] aside header a { color: var(--evo-mute) !important; }
+html[data-theme="broadcast"] aside header a:hover { color: var(--evo-green) !important; }
+html[data-theme="broadcast"] aside input,
+html[data-theme="broadcast"] aside select { background: #14161a; border: 1px solid var(--evo-line-hi); color: var(--evo-text); border-radius: 4px; }
+html[data-theme="broadcast"] aside .item { background: var(--evo-panel); border: 1px solid var(--evo-line); border-left: 3px solid var(--evo-green); border-radius: 4px; }
+html[data-theme="broadcast"] aside .item:hover { border-color: var(--evo-green); }
+html[data-theme="broadcast"] aside .item small { color: var(--evo-mute); }
+html[data-theme="broadcast"] aside footer { border-top: 1px solid var(--evo-line); color: var(--evo-mute); }
+html[data-theme="broadcast"] .pin,
+html[data-theme="broadcast"] .pin-evento { background: var(--evo-green); border: 2px solid #fff; box-shadow: 0 0 14px rgba(220,38,38, .6); }
+html[data-theme="broadcast"] .leaflet-popup-content-wrapper,
+html[data-theme="broadcast"] .leaflet-popup-tip { background: var(--evo-panel); color: var(--evo-text); border: 1px solid var(--evo-green); }
+html[data-theme="broadcast"] .leaflet-popup-content { color: var(--evo-text); }
+html[data-theme="broadcast"] .leaflet-popup-content a { color: var(--evo-green); }
+html[data-theme="broadcast"] .leaflet-control-layers { background: rgba(16,18,21, .92); color: var(--evo-text); border: 1px solid var(--evo-line-hi); border-radius: 4px; }
+html[data-theme="broadcast"] .leaflet-control-layers-selector { accent-color: var(--evo-green); }
+html[data-theme="broadcast"] .overlay-info { background: var(--evo-panel); border: 1px solid var(--evo-line-hi); border-radius: 6px; }
+html[data-theme="broadcast"] .overlay-info h2 { font-family: var(--evo-display); color: #fff; letter-spacing: .03em; }
+html[data-theme="broadcast"] .overlay-info p { color: var(--evo-mute); }
+html[data-theme="broadcast"] .btn-voltar { background: var(--evo-btn); border: 1px solid var(--evo-line-hi); border-radius: 4px; }
+html[data-theme="broadcast"] .btn-voltar:hover { background: var(--evo-btn-hover); border-color: var(--evo-green); }
+@media (prefers-reduced-motion: reduce) {
+html[data-theme="broadcast"] .btn-primary,
+html[data-theme="broadcast"] .bg-red-600,
+html[data-theme="broadcast"] .bg-red-700 { transition: none; }
+}
+aside .fgc-theme-toggle { flex-wrap: wrap; max-width: 100%; padding-left: 2px; }
+aside .fgc-theme-toggle .fgc-theme-ico { display: none; }
+aside .fgc-theme-toggle button { padding: 5px 6px; font-size: 11px; }

@@ -494,19 +494,10 @@ html[data-theme="broadcast"] h2,
 html[data-theme="broadcast"] h3,
 html[data-theme="broadcast"] .sidebar-header h2 { font-family: var(--bc-display); font-weight: 600; letter-spacing: .02em; }
 html[data-theme="broadcast"] h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: .04em; animation: none; text-shadow: none; }
-html[data-theme="broadcast"] h1 .text-red-600 { color: inherit; }
 html[data-theme="broadcast"] header > p { color: var(--bc-mute); font-weight: 500; }
 html[data-theme="broadcast"] #resultados h3 { font-size: 1.25rem; letter-spacing: .01em; }
 
-/* ----- Caixa alta só em badge de estado; resto em caixa normal ----- */
-html[data-theme="broadcast"] .uppercase { text-transform: none; }
-html[data-theme="broadcast"] .italic { font-style: normal; }
-html[data-theme="broadcast"] .tracking-tighter,
-html[data-theme="broadcast"] .tracking-tight,
-html[data-theme="broadcast"] .tracking-wide,
-html[data-theme="broadcast"] .tracking-wider,
-html[data-theme="broadcast"] .tracking-widest { letter-spacing: 0; }
-html[data-theme="broadcast"] .font-black { font-weight: 700; }
+/* ----- Letras: mesma lógica do Evo (caixa alta, itálico e espaçamento originais) ----- */
 html[data-theme="broadcast"] label.block { color: var(--bc-mute); font-size: 12px; font-weight: 500; }
 html[data-theme="broadcast"] footer p.text-red-500 { color: var(--bc-mute); }
 html[data-theme="broadcast"] .bg-red-900 { background: var(--bc-panel-2); border: 1px solid var(--bc-line-hi); color: var(--bc-text); text-transform: uppercase; letter-spacing: .06em; border-radius: var(--bc-r-sm); }
